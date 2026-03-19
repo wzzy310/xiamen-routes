@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>厦门中山路 → 万象城 彩色漫步路线</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #ffd89b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '🌈';
+            font-size: 60px;
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        .title {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 3px 3px 0 #ff6b6b, 6px 6px 0 #4ecdc4;
+            margin-top: 50px;
+            margin-bottom: 10px;
+            animation: titlePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .subtitle {
+            color: #fff;
+            font-size: 1.1rem;
+            opacity: 0.95;
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* 路线卡片 */
+        .route-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            margin: 30px 0;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .route-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.2);
+        }
+
+        .route-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+        }
+
+        .route-a::before { background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3); }
+        .route-b::before { background: linear-gradient(90deg, #54a0ff, #5f27cd, #00d2d3, #ff9f43); }
+        .route-c::before { background: linear-gradient(90deg, #1dd1a1, #10ac84, #ee5a6f, #f368e0); }
+
+        .route-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .route-badge {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 1.5rem;
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .route-a .route-badge { background: linear-gradient(135deg, #ff6b6b, #feca57); }
+        .route-b .route-badge { background: linear-gradient(135deg, #54a0ff, #5f27cd); }
+        .route-c .route-badge { background: linear-gradient(135deg, #1dd1a1, #10ac84); }
+
+        .route-direction {
+            font-size: 1rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .route-time {
+            margin-left: auto;
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .route-time span {
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        /* 打卡点列表 */
+        .spots-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .spot-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            border-left: 5px solid transparent;
+        }
+
+        .route-a .spot-item:hover { border-left-color: #ff6b6b; background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%); }
+        .route-b .spot-item:hover { border-left-color: #54a0ff; background: linear-gradient(135deg, #f0f7ff 0%, #e0f0ff 100%); }
+        .route-c .spot-item:hover { border-left-color: #1dd1a1; background: linear-gradient(135deg, #f0fff7 0%, #e0ffef 100%); }
+
+        .spot-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #fff;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .route-a .spot-number { background: linear-gradient(135deg, #ff6b6b, #ee5a6f); }
+        .route-b .spot-number { background: linear-gradient(135deg, #54a0ff, #2e86de); }
+        .route-c .spot-number { background: linear-gradient(135deg, #1dd1a1, #10ac84); }
+
+        .spot-info {
+            flex: 1;
+        }
+
+        .spot-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .spot-feature {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .spot-time {
+            background: #fff;
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            color: #888;
+            font-weight: 500;
+        }
+
+        /* 终点信息 */
+        .destination {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            font-weight: 600;
+            color: #8b4513;
+        }
+
+        .destination-icon {
+            font-size: 2rem;
+        }
+
+        /* 底部优势 */
+        .advantages {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        .advantages-title {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 25px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .advantages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .advantage-item {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            border-radius: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .advantage-item:hover {
+            transform: scale(1.05);
+        }
+
+        .advantage-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .advantage-text {
+            font-size: 0.95rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        /* 装饰元素 */
+        .decoration {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0.3;
+            pointer-events: none;
+            animation: drift 20s linear infinite;
+        }
+
+        .decoration:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; }
+        .decoration:nth-child(2) { top: 30%; right: 5%; animation-delay: 5s; }
+        .decoration:nth-child(3) { top: 60%; left: 3%; animation-delay: 10s; }
+        .decoration:nth-child(4) { bottom: 20%; right: 8%; animation-delay: 15s; }
+
+        @keyframes drift {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .title { font-size: 1.8rem; }
+            .route-card { padding: 20px; margin: 20px 0; }
+            .route-header { flex-wrap: wrap; }
+            .route-time { margin-left: 0; margin-top: 10px; width: 100%; text-align: center; }
+            .spot-item { flex-wrap: wrap; }
+            .spot-time { margin-top: 10px; }
+        }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+        }
+
+        .footer .turtle {
+            font-size: 1.5rem;
+            display: inline-block;
+            animation: wiggle 2s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 装饰元素 -->
+    <div class="decoration">🌸</div>
+    <div class="decoration">🦋</div>
+    <div class="decoration">🌺</div>
+    <div class="decoration">✨</div>
+
+    <div class="container">
+        <!-- 标题 -->
+        <header class="header">
+            <h1 class="title">厦门彩色漫步路线</h1>
+            <p class="subtitle">中山路 → 万象城 🚶‍♀️ 步行直达</p>
+        </header>
+
+        <!-- 路线A -->
+        <div class="route-card route-a">
+            <div class="route-header">
+                <span class="route-badge">路线 A</span>
+                <span class="route-direction">向西南 → 湖滨南路方向</span>
+                <span class="route-time">⏱️ 约 <span>1.5</span> 小时</span>
+            </div>
+            <div class="spots-list">
+                <div class="spot-item">
+                    <div class="spot-number">1</div>
+                    <div class="spot-info">
+                        <div class="spot-name">中山路骑楼</div>
+                        <div class="spot-feature">🏛️ 彩色复古建筑</div>
+                    </div>
+                    <div class="spot-time">📷 15分钟</div>
+                </div>
+                <div class="spot-item">
+                    <div class="spot-number">2</div>
+                    <div class="spot-info">
+                        <div class="spot-name">鸿山公园</div>
+                        <div class="spot-feature">🌳 彩色亭台、俯瞰鼓浪屿</div>
+                    </div>
+                    <div class="spot-time">📷 20分钟</div>
+                </div>
+                <div class="spot-item">
+                    <div class="spot-number">3</div>
+                    <div class="spot-info">
+                        <div class="spot-name">铁路文化公园</div>
+                        <div class="spot-feature">🚂 彩色隧道、涂鸦墙</div>
+                    </div>
+                    <div class="spot-time">📷 20分钟</div>
+                </div>
+                <div class="spot-item">
+                    <div class="spot-number">4</div>
+                    <div class="spot-info">
+                        <div class="spot-name">湖滨南路老街</div>
+                        <div class="spot-feature">🏘️ 彩色老店、市井气息</div>
+                    </div>
+                    <div class="spot-time">📷 15分钟</div>
+                </div>
+            </div>
+            <div class="destination">
+                <span class="destination-icon">🚶</span>
+                <span>步行 10 分钟 → 万象城 🏢</span>
+            </div>
+        </div>
+
+        <!-- 路线B -->
+        <div class="route-card route-b">
+            <div class="route-header">
+                <span class="route-badge">路线 B</span>
+                <span class="route-direction">向西北 → 公园/老别墅方向</span>
+                <span class="route-time">⏱️ 约 <span>1.5</span> 小时</span>
+            </div>
+            <div class="spots-list">
+                <div class="spot-item">
+                    <div class="spot-number">1</div>
+                    <div class="spot-info">
+                        <div class="spot-name">中山路</div>
+                        <div class="spot-feature">🏛️ 彩色骑楼街</div>
+                    </div>
+                    <div class="spot-time">📷 15分钟</div>
+                </div>
+                <div class="spot-item">
+                    <div class="spot-number">2</div>
+                    <div class="spot-info">
+                        <div class="spot-name">华新路</div>
+                        <div class="spot-feature">🏡 彩色老别墅、咖啡街</div>
+                    </div>
+                    <div class="spot-time">📷 20分钟</div>
+                </div>
+                <div class="spot-item">
+                    <div class="spot-number">3</div>
+                    <div class="spot-info">
+                        <div class="spot-name">中山公园</div>
+                        <div class="spot-feature">🌸 彩色亭台、湖景</div>
+                    </div>
+                    <div class="spot-time">📷 20分钟</div>
+                </div>
+                <div class="spot-item">
+                    <div class="spot-number">4</div>
+                    <div class="spot-info">
+                        <div class="spot-name">溪岸路花鸟市场</div>
+                        <div class="spot-feature">🌺 彩色花卉、烟火气</div>
+                    </div>
+                    <div class="spot-time">📷 15分钟</div>
+                </div>
+            </div>
+            <div class="destination">
+                <span class="destination-icon">🚶</span>
+                <span>步行 15 分钟 → 万象城 🏢</span>
+            </div>
+        </div>
+
+        <!-- 路线C -->
+        <div class="route-card route-c">
+            <div class="route-header">
+                <span class="route-badge">路线 C</span>
+                <span class="route-direction">向东 → 白鹭洲方向</span>
+                <span class="route-time">⏱️ 约 <span>1.5</span> 小时</span>
+            </div>
+            <div class="spots-list">
+                <div class="spot-item">
+                    <div class="spot-number">1</div>
+                    <div class="spot-info">
+                        <div class="spot-name">中山路</div>
+                        <div class="spot-feature">🚀 起点出发</div>
+                    </div>
+                    <div class="spot-time">📷 10分钟</div>
+                </div>
+                <div class="spot-item">
+                    <div class="spot-number">2</div>
+                    <div class="spot-info">
+                        <div class="spot-name">铁路文化公园</div>
+                        <div class="spot-feature">🚂 彩色隧道、涂鸦墙</div>
+                    </div>
+                    <div class="spot-time">📷 20分钟</div>
+                </div>
+                <div class="spot-item">
+                    <div class="spot-number">3</div>
+                    <div class="spot-info">
+                        <div class="spot-name">白鹭洲公园</div>
+                        <div class="spot-feature">🕊️ 彩色喷泉、鸽子广场</div>
+                    </div>
+                    <div class="spot-time">📷 20分钟</div>
+                </div>
+                <div class="spot-item">
+                    <div class="spot-number">4</div>
+                    <div class="spot-info">
+                        <div class="spot-name">咖啡一条街</div>
+                        <div class="spot-feature">☕ 彩色咖啡馆</div>
+                    </div>
+                    <div class="spot-time">📷 15分钟</div>
+                </div>
+            </div>
+            <div class="destination">
+                <span class="destination-icon">🚶</span>
+                <span>步行 10 分钟 → 万象城 🏢</span>
+            </div>
+        </div>
+
+        <!-- 优势总结 -->
+        <div class="advantages">
+            <h2 class="advantages-title">✨ 路线亮点</h2>
+            <div class="advantages-grid">
+                <div class="advantage-item">
+                    <div class="advantage-icon">🚶</div>
+                    <div class="advantage-text">三条路线都步行直达<br>不用换乘</div>
+                </div>
+                <div class="advantage-item">
+                    <div class="advantage-icon">🎨</div>
+                    <div class="advantage-text">每条路线风格不同<br>市井 / 文艺 / 自然</div>
+                </div>
+                <div class="advantage-item">
+                    <div class="advantage-icon">⏰</div>
+                    <div class="advantage-text">全程1.5小时+步行<br>时间可控</div>
+                </div>
+                <div class="advantage-item">
+                    <div class="advantage-icon">🍽️</div>
+                    <div class="advantage-text">终点有商场<br>可以休息吃饭</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <span class="turtle">🐢</span>
+            <p>祝旅途愉快，拍出美美的照片！✨</p>
+        </footer>
+    </div>
+</body>
+</html>
